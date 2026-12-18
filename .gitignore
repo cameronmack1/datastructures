@@ -1,0 +1,14 @@
+#ignore everything
+*
+
+#allow directories
+!*/
+
+#allow c and header files
+!*.c
+!*.h
+!Makefile
+!*.bat
+
+#allow gitignore
+!.gitignore
