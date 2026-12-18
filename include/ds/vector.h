@@ -8,11 +8,9 @@ extern "C" {
 #include <stdbool.h>
 #include <stdlib.h>
 
-struct ds_vector{
-    void* data;
-    size_t size;
-    size_t capacity;
-};
+// define as incomplete type in the .h file, so the inner workings cannot
+// be directly accessed (encapsulation)
+typedef struct ds_vector ds_vector_t;
 
 
 #ifdef __cplusplus
