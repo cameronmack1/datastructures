@@ -133,23 +133,40 @@ bool ds_vector_set(ds_vector_t *vec, size_t index, const void *element){
     if(vec == NULL || vec->data == NULL || index >= vec->size || element == NULL)
         return false;
 
-    unsigned char *to_set = (unsigned char*)vec->data + (index * vec->element_size);
+    unsigned char *dest = (unsigned char*)vec->data + (index * vec->element_size);
     // use memmove over memcpy in case user tries to set an element to itself
-    memmove(to_set, element, vec->element_size);
+    memmove(dest, element, vec->element_size);
     return true;
 }
 
 bool ds_vector_insert(ds_vector_t *vec, size_t index, const void *element){
     // null and validity checks
-    if(vec == NULL || vec->data == NULL || index >= vec->size || element == NULL)
+    if(vec == NULL || vec->data == NULL || index > vec->size || element == NULL)
         return false;
 
-        
-    unsigned char *to_set;
-    unsigned char *to_copy = (unsigned char*)vec->data + (vec->size * vec->element_size);
-    for(size_t i = vec->size; i > index; i--){
-        to_set = to_copy;
-        to_copy = to_set - vec->element_size;
-        memmove(to_set, (to_set - vec->element_size), vec->element_size);
+    // if adding to the end, fall back to push
+    if(index == vec->size)
+        return ds_vector_push(vec, element);
+    
+    // grow if vector is full
+    if(vec->size == vec->capacity){
+        // return false if vector failed to grow
+        if(!ds_vector_grow(vec))
+            return false;
     }
+
+    // create src and dest pointers for memmove
+    unsigned char *src = (unsigned char*)vec->data + (index * vec->element_size);
+    unsigned char *dest = src + vec->element_size;
+
+    // how much memory to move
+    size_t size = vec->size-index;
+    memmove(dest, src, size * vec->element_size);
+    
+    // insert the element
+    memmove(src, element, vec->element_size);
+
+    // increment the size
+    vec->size++;
+    return true;
 }
