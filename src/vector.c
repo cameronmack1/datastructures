@@ -67,7 +67,7 @@ void ds_vector_destroy(ds_vector_t *vec) {
 
 bool ds_vector_push(ds_vector_t *vec, const void *element) {
   // if the vector or the element are null, return false
-  if (!vec || !element)
+  if (vec == NULL || element == NULL)
     return false;
 
   // check if the vector is at maximum capacity
@@ -82,7 +82,7 @@ bool ds_vector_push(ds_vector_t *vec, const void *element) {
     ds_vector_t *tmp_data =
         realloc(vec->data, vec->capacity * vec->element_size * 2);
     // return false if realloc fails
-    if (!tmp_data)
+    if (tmp_data == NULL)
       return false;
 
     // update
@@ -97,13 +97,36 @@ bool ds_vector_push(ds_vector_t *vec, const void *element) {
 }
 
 bool ds_vector_pop(ds_vector_t *vec, void *out){
+    // null and validity checks
     if(vec == NULL || vec->data == NULL || vec->size == 0)
         return false;
     
+    // decrement size first, so the calculation results in the start of the element in memory
     vec->size--;
     if(out != NULL){
         const unsigned char *src = (const unsigned char *)vec->data + (vec->size) * vec->element_size;
         memcpy(out, src, vec->element_size);
     }
+    return true;
+}
+
+bool ds_vector_get(const ds_vector_t *vec, size_t index, void *out){
+    // null and validity checks
+    if(vec == NULL || vec->data == NULL || index >= vec->size || out == NULL)
+        return false;
+
+    const unsigned char *src = (const unsigned char*)vec->data + (index * vec->element_size);
+    memcpy(out, src, vec->element_size);
+    return true;
+}
+
+bool ds_vector_set(ds_vector_t *vec, size_t index, const void *element){
+    // null and validity checks
+    if(vec == NULL || vec->data == NULL || index >= vec->size || element == NULL)
+        return false;
+
+    unsigned char *to_set = (unsigned char*)vec->data + (index * vec->element_size);
+    // use memmove over memcpy in case user tries to set an element to itself
+    memmove(to_set, element, vec->element_size);
     return true;
 }
