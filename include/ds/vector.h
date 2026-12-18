@@ -12,6 +12,13 @@ extern "C" {
 // be directly accessed (encapsulation)
 typedef struct ds_vector ds_vector_t;
 
+// function pointer for destroy_with
+typedef void (*ds_free_fn)(void *element);
+
+bool ds_vector_push(ds_vector_t *vec, const void *element);
+void ds_vector_destroy(ds_vector_t *vec);
+void ds_vector_destroy_with(ds_vector_t *vec, ds_free_fn free_fn);
+ds_vector_t *ds_vector_create(size_t element_size);
 
 #ifdef __cplusplus
 }

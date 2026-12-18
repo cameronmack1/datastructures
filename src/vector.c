@@ -40,6 +40,31 @@ ds_vector_t *ds_vector_create(size_t element_size) {
   return vec;
 }
 
+void ds_vector_destroy_with(ds_vector_t *vec, ds_free_fn free_fn) {
+  if (vec == NULL)
+    return;
+
+  // free each element using the free_fn, as long as data and the function arent
+  // null
+  if (free_fn != NULL && vec->data != NULL) {
+    for(int i = 0; i < vec->size; i++){
+        void* elem = (unsigned char *)vec->data + (i * vec->element_size);
+        free_fn(elem);
+    }
+  }
+
+  // free data and the vector
+  free(vec->data);
+  free(vec);
+}
+
+void ds_vector_destroy(ds_vector_t *vec) {
+  if (vec == NULL)
+    return;
+  free(vec->data);
+  free(vec);
+}
+
 bool ds_vector_push(ds_vector_t *vec, const void *element) {
   // if the vector or the element are null, return false
   if (!vec || !element)
@@ -53,16 +78,19 @@ bool ds_vector_push(ds_vector_t *vec, const void *element) {
     if (vec->capacity > SIZE_MAX / vec->element_size / 2)
       return false;
 
-    ds_vector_t *tmp_data = realloc(vec->data, vec->capacity * vec->element_size * 2);
+    // realloc to new array
+    ds_vector_t *tmp_data =
+        realloc(vec->data, vec->capacity * vec->element_size * 2);
+    // return false if realloc fails
+    if (!tmp_data)
+      return false;
 
-    if(!tmp_data)
-        return false;
-
+    // update
     vec->data = tmp_data;
     vec->capacity *= 2;
   }
   // copy the element into the end of the data and increment
-  memcpy(vec->data + (vec->size * vec->element_size), element,
+  memcpy((unsigned char *)vec->data + (vec->size * vec->element_size), element,
          vec->element_size);
   vec->size++;
   return true;
