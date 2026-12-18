@@ -65,6 +65,28 @@ void ds_vector_destroy(ds_vector_t *vec) {
   free(vec);
 }
 
+static bool ds_vector_grow(ds_vector_t *vec){
+    // grow the vector
+    // check if new capacity > SIZE_MAX/element_size
+    // to prevent integer overflow
+    if (vec->capacity > SIZE_MAX / vec->element_size / 2)
+      return false;
+
+    size_t capacity = (vec->capacity == 0) ? 1 : vec->capacity * 2;
+
+    // realloc to new array
+    void *tmp_data =
+        realloc(vec->data, capacity * vec->element_size);
+    // return false if realloc fails
+    if (tmp_data == NULL)
+      return false;
+
+    // update
+    vec->data = tmp_data;
+    vec->capacity = capacity;
+    return true;
+}
+
 bool ds_vector_push(ds_vector_t *vec, const void *element) {
   // if the vector or the element are null, return false
   if (vec == NULL || element == NULL)
@@ -72,22 +94,8 @@ bool ds_vector_push(ds_vector_t *vec, const void *element) {
 
   // check if the vector is at maximum capacity
   if (vec->size == vec->capacity) {
-    // grow the vector
-    // check if new capacity > SIZE_MAX/element_size
-    // to prevent integer overflow
-    if (vec->capacity > SIZE_MAX / vec->element_size / 2)
-      return false;
-
-    // realloc to new array
-    ds_vector_t *tmp_data =
-        realloc(vec->data, vec->capacity * vec->element_size * 2);
-    // return false if realloc fails
-    if (tmp_data == NULL)
-      return false;
-
-    // update
-    vec->data = tmp_data;
-    vec->capacity *= 2;
+    if(!ds_vector_grow(vec))
+        return false;
   }
   // copy the element into the end of the data and increment
   memcpy((unsigned char *)vec->data + (vec->size * vec->element_size), element,
@@ -129,4 +137,19 @@ bool ds_vector_set(ds_vector_t *vec, size_t index, const void *element){
     // use memmove over memcpy in case user tries to set an element to itself
     memmove(to_set, element, vec->element_size);
     return true;
+}
+
+bool ds_vector_insert(ds_vector_t *vec, size_t index, const void *element){
+    // null and validity checks
+    if(vec == NULL || vec->data == NULL || index >= vec->size || element == NULL)
+        return false;
+
+        
+    unsigned char *to_set;
+    unsigned char *to_copy = (unsigned char*)vec->data + (vec->size * vec->element_size);
+    for(size_t i = vec->size; i > index; i--){
+        to_set = to_copy;
+        to_copy = to_set - vec->element_size;
+        memmove(to_set, (to_set - vec->element_size), vec->element_size);
+    }
 }
