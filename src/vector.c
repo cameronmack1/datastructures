@@ -95,3 +95,15 @@ bool ds_vector_push(ds_vector_t *vec, const void *element) {
   vec->size++;
   return true;
 }
+
+bool ds_vector_pop(ds_vector_t *vec, void *out){
+    if(vec == NULL || vec->data == NULL || vec->size == 0)
+        return false;
+    
+    vec->size--;
+    if(out != NULL){
+        const unsigned char *src = (const unsigned char *)vec->data + (vec->size) * vec->element_size;
+        memcpy(out, src, vec->element_size);
+    }
+    return true;
+}

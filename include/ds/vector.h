@@ -19,6 +19,7 @@ bool ds_vector_push(ds_vector_t *vec, const void *element);
 void ds_vector_destroy(ds_vector_t *vec);
 void ds_vector_destroy_with(ds_vector_t *vec, ds_free_fn free_fn);
 ds_vector_t *ds_vector_create(size_t element_size);
+bool ds_vector_pop(ds_vector_t *vec, void *out);
 
 #ifdef __cplusplus
 }
