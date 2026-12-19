@@ -47,7 +47,7 @@ void ds_vector_destroy_with(ds_vector_t *vec, ds_free_fn free_fn) {
   // free each element using the free_fn, as long as data and the function arent
   // null
   if (free_fn != NULL && vec->data != NULL) {
-    for (int i = 0; i < vec->size; i++) {
+    for (size_t i = 0; i < vec->size; i++) {
       void *elem = (unsigned char *)vec->data + (i * vec->element_size);
       free_fn(elem);
     }

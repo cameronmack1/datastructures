@@ -25,6 +25,9 @@ bool ds_vector_push(ds_vector_t *vec, const void *element);
 bool ds_vector_pop(ds_vector_t *vec, void *out);
 bool ds_vector_get(const ds_vector_t *vec, size_t index, void *out);
 bool ds_vector_set(ds_vector_t *vec, size_t index, const void *element);
+bool ds_vector_insert(ds_vector_t *vec, size_t index, const void *element);
+bool ds_vector_remove(ds_vector_t *vec, size_t index);
+bool ds_vector_remove_with(ds_vector_t *vec, size_t index, ds_free_fn free_fn);
 
 #ifdef __cplusplus
 }
