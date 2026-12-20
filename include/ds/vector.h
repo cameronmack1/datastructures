@@ -29,6 +29,11 @@ bool ds_vector_insert(ds_vector_t *vec, size_t index, const void *element);
 bool ds_vector_remove(ds_vector_t *vec, size_t index);
 bool ds_vector_remove_with(ds_vector_t *vec, size_t index, ds_free_fn free_fn);
 
+// utility functions
+size_t ds_vector_size(const ds_vector_t *vec);
+size_t ds_vector_capacity(const ds_vector_t *vec);
+bool ds_vector_empty(const ds_vector_t *vec);
+
 #ifdef __cplusplus
 }
 #endif

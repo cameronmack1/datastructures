@@ -226,3 +226,21 @@ bool ds_vector_remove_with(ds_vector_t *vec, size_t index, ds_free_fn free_fn) {
   vec->size--;
   return true;
 }
+
+size_t ds_vector_size(const ds_vector_t *vec) {
+  if (vec == NULL)
+    return 0;
+  return vec->size;
+}
+
+size_t ds_vector_capacity(const ds_vector_t *vec) {
+  if (vec == NULL)
+    return 0;
+  return vec->capacity;
+}
+
+bool ds_vector_empty(const ds_vector_t *vec) {
+  if (vec == NULL)
+    return true;
+  return vec->size == 0;
+}
