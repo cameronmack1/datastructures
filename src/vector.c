@@ -244,3 +244,20 @@ bool ds_vector_empty(const ds_vector_t *vec) {
     return true;
   return vec->size == 0;
 }
+
+bool ds_vector_reserve(ds_vector_t *vec, size_t capacity){
+  // null and validity checks
+  if(vec == NULL || capacity < vec->capacity || capacity > SIZE_MAX / vec->element_size / 2) 
+    return false;
+
+  // realloc to new array
+  void *tmp_data = realloc(vec->data, capacity * vec->element_size);
+  // return false if realloc fails
+  if (tmp_data == NULL)
+    return false;
+
+  // update
+  vec->data = tmp_data;
+  vec->capacity = capacity;
+  return true;
+}
